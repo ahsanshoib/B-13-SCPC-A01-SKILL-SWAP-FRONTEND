@@ -199,7 +199,7 @@ export default function DashboardPage() {
   type="url"
   value={newTeach.imageUrl}
   onChange={(e) => setNewTeach({ ...newTeach, imageUrl: e.target.value })}
-  placeholder="Image URL (e.g. https://...)"
+  placeholder="PHOTO"
   className="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-3 py-2 w-56"
 />
           </div>

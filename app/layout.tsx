@@ -4,7 +4,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import Sidebar from '@/components/Sidebar';
 import MobileNav from '@/components/MobileNav';
-import Footer from '@/components/Footer';
+// import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
   title: 'SkillSwap — Learn a skill. Teach a skill.',
@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <main className="flex-1 flex flex-col items-center px-4 sm:px-6 md:px-10 py-8 md:py-10 w-full">
                 <div className="w-full max-w-5xl text-center">{children}</div>
               </main>
-              <Footer />
+              {/* <Footer /> */}
             </div>
           </AuthProvider>
         </ThemeProvider>
