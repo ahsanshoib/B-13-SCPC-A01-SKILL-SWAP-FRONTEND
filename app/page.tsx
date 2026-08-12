@@ -1,69 +1,151 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { apiRequest } from '@/lib/api';
+import { Skill, User } from '@/types';
+import Pagination from '@/components/Pagination';
+import PageTransition from '@/components/PageTransition';
+
+interface Meta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export default function HomePage() {
+  const [tab, setTab] = useState<'skills' | 'users'>('skills');
+  const [skills, setSkills] = useState<Skill[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setPage(1);
+  }, [tab, search]);
+
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true);
+      try {
+        if (tab === 'skills') {
+          const res = await apiRequest<{ data: Skill[]; meta: Meta }>(
+            `/skills?search=${encodeURIComponent(search)}&page=${page}&limit=10`,
+            { auth: false }
+          );
+          setSkills(res.data);
+          setMeta(res.meta);
+        } else {
+          const res = await apiRequest<{ data: User[]; meta: Meta }>(
+            `/users?skill=${encodeURIComponent(search)}&page=${page}&limit=10`,
+            { auth: false }
+          );
+          setUsers(res.data);
+          setMeta(res.meta);
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    const debounce = setTimeout(load, 300);
+    return () => clearTimeout(debounce);
+  }, [tab, search, page]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <PageTransition>
+      <section className="py-12">
+        <h1 className="text-4xl font-bold mb-4">
+          Learn a skill. Teach a skill. <span className="text-emerald-500">Swap knowledge.</span>
+        </h1>
+        <p className="text-slate-500 max-w-xl mx-auto">
+          Find people who can teach what you want to learn, and offer what you already know in return.
+        </p>
+      </section>
+
+      <div className="flex items-center justify-center gap-3 mb-8 flex-wrap">
+        <button
+          onClick={() => setTab('skills')}
+          className={`px-4 py-2 rounded-md text-sm font-medium transition ${
+            tab === 'skills' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+          }`}
+        >
+          Browse Skills
+        </button>
+        <button
+          onClick={() => setTab('users')}
+          className={`px-4 py-2 rounded-md text-sm font-medium transition ${
+            tab === 'users' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+          }`}
+        >
+          Browse People
+        </button>
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={tab === 'skills' ? 'Search skills...' : 'Filter by skill...'}
+          className="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-3 py-2 text-sm w-64 text-center focus:outline-none focus:border-emerald-500"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+      </div>
+
+      {loading && <p className="text-slate-500">Loading...</p>}
+
+      {!loading && tab === 'skills' && (
+        <div className="grid grid-cols-5 gap-4">
+          {skills.map((skill, i) => (
+            <motion.div
+              key={skill.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.03 }}
+              whileHover={{ y: -4 }}
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-center"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              <h3 className="font-semibold">{skill.name}</h3>
+              {skill.category && <span className="text-xs text-emerald-500">{skill.category}</span>}
+              {skill.description && <p className="text-sm text-slate-500 mt-2 line-clamp-2">{skill.description}</p>}
+            </motion.div>
+          ))}
+          {skills.length === 0 && <p className="text-slate-500 col-span-5">No skills found.</p>}
+        </div>
+      )}
+
+      {!loading && tab === 'users' && (
+        <div className="grid grid-cols-5 gap-4">
+          {users.map((u, i) => (
+            <motion.div
+              key={u.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.03 }}
+              whileHover={{ y: -4 }}
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              <Link
+                href={`/users/${u.id}`}
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 hover:border-emerald-500 transition block text-center"
+              >
+                {u.avatarUrl ? (
+                  <img src={u.avatarUrl} alt={u.name} className="w-14 h-14 rounded-full object-cover mx-auto mb-2" />
+                ) : (
+                  <div className="w-14 h-14 rounded-full bg-emerald-500 text-slate-950 font-bold flex items-center justify-center mx-auto mb-2">
+                    {u.name.charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <h3 className="font-semibold">{u.name}</h3>
+                {u.location && <p className="text-xs text-slate-500">{u.location}</p>}
+              </Link>
+            </motion.div>
+          ))}
+          {users.length === 0 && <p className="text-slate-500 col-span-5">No users found.</p>}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      )}
+
+      {meta && <Pagination page={meta.page} totalPages={meta.totalPages} onPageChange={setPage} />}
+    </PageTransition>
   );
 }
