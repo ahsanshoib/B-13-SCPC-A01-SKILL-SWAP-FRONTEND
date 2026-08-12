@@ -24,7 +24,7 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-60 flex flex-col items-center bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 py-8 px-4 z-50">
+    <aside className="hidden md:flex fixed left-0 top-0 h-screen w-60 flex-col items-center bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 py-8 px-4 z-50">
       <Link href="/" className="text-2xl font-bold mb-10 text-center">
         Skill<span className="text-emerald-500">Swap</span>
       </Link>
@@ -59,21 +59,14 @@ export default function Sidebar() {
         {!loading && user && (
           <div className="flex flex-col items-center gap-3 w-full">
             {user.avatarUrl ? (
-              <img
-                src={user.avatarUrl}
-                alt={user.name}
-                className="w-12 h-12 rounded-full object-cover border-2 border-emerald-500"
-              />
+              <img src={user.avatarUrl} alt={user.name} className="w-12 h-12 rounded-full object-cover border-2 border-emerald-500" />
             ) : (
               <div className="w-12 h-12 rounded-full bg-emerald-500 flex items-center justify-center text-slate-950 font-bold text-lg">
                 {user.name.charAt(0).toUpperCase()}
               </div>
             )}
             <p className="text-sm font-medium text-center">{user.name}</p>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 text-xs text-slate-500 hover:text-red-500 transition"
-            >
+            <button onClick={handleLogout} className="flex items-center gap-2 text-xs text-slate-500 hover:text-red-500 transition">
               <LogOut size={14} /> Logout
             </button>
           </div>
@@ -81,16 +74,10 @@ export default function Sidebar() {
 
         {!loading && !user && (
           <div className="flex flex-col gap-2 w-full">
-            <Link
-              href="/login"
-              className="flex items-center justify-center gap-2 w-full py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-            >
+            <Link href="/login" className="flex items-center justify-center gap-2 w-full py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               <LogIn size={16} /> Login
             </Link>
-            <Link
-              href="/register"
-              className="flex items-center justify-center gap-2 w-full py-2 rounded-lg text-sm font-medium bg-emerald-500 text-slate-950 transition"
-            >
+            <Link href="/register" className="flex items-center justify-center gap-2 w-full py-2 rounded-lg text-sm font-medium bg-emerald-500 text-slate-950 transition">
               <UserPlus size={16} /> Get Started
             </Link>
           </div>

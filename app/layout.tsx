@@ -3,6 +3,7 @@ import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import Sidebar from '@/components/Sidebar';
+import MobileNav from '@/components/MobileNav';
 import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
@@ -17,8 +18,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider>
           <AuthProvider>
             <Sidebar />
-            <div className="ml-60 flex flex-col min-h-screen">
-              <main className="flex-1 flex flex-col items-center px-10 py-10 w-full">
+            <MobileNav />
+            <div className="md:ml-60 flex flex-col min-h-screen pt-14 md:pt-0">
+              <main className="flex-1 flex flex-col items-center px-4 sm:px-6 md:px-10 py-8 md:py-10 w-full">
                 <div className="w-full max-w-5xl text-center">{children}</div>
               </main>
               <Footer />

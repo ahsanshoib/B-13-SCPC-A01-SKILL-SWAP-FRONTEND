@@ -14,14 +14,15 @@ export interface Skill {
   description?: string | null;
   category?: string | null;
 }
-
 export interface UserSkill {
   id: string;
   userId: string;
   skillId: string;
   level: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'EXPERT';
   description?: string | null;
+  imageUrl?: string | null;
   skill: Skill;
+  user?: { id: string; name: string; avatarUrl?: string | null; location?: string | null; bio?: string | null };
 }
 
 export interface LearningGoal {
